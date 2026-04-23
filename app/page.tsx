@@ -294,38 +294,68 @@ export default function BrickBreaker() {
   const draw = (ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Draw Boundary Border
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(0, 0, canvas.width, canvas.height);
-
     // Draw Paddle
-    ctx.fillStyle = '#3b82f6';
-    ctx.beginPath();
-    ctx.roundRect(paddle.current.x, paddle.current.y, paddle.current.width, paddle.current.height, 5);
-    ctx.fill();
+    const paddleGradient = ctx.createLinearGradient(
+      paddle.current.x, paddle.current.y, 
+      paddle.current.x, paddle.current.y + paddle.current.height
+    );
+    paddleGradient.addColorStop(0, '#B2F7EF');
+    paddleGradient.addColorStop(1, '#87CEEB');
+
+    ctx.fillStyle = paddleGradient;
     ctx.shadowBlur = 10;
-    ctx.shadowColor = '#3b82f6';
+    ctx.shadowColor = 'rgba(178, 247, 239, 0.6)';
+    ctx.beginPath();
+    ctx.roundRect(paddle.current.x, paddle.current.y, paddle.current.width, paddle.current.height, 8);
+    ctx.fill();
 
     // Draw Ball
-    ctx.fillStyle = '#fff';
+    const ballGradient = ctx.createRadialGradient(
+      ball.current.x - ball.current.radius/3, 
+      ball.current.y - ball.current.radius/3, 
+      1, 
+      ball.current.x, 
+      ball.current.y, 
+      ball.current.radius
+    );
+    ballGradient.addColorStop(0, '#ffffff');
+    ballGradient.addColorStop(1, '#FFB6C1');
+
+    ctx.fillStyle = ballGradient;
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = '#FFB6C1';
     ctx.beginPath();
     ctx.arc(ball.current.x, ball.current.y, ball.current.radius, 0, Math.PI * 2);
     ctx.fill();
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = '#fff';
+    ctx.shadowBlur = 0;
 
     // Draw Bricks
     bricks.current.forEach(brick => {
       if (brick.isAlive) {
         ctx.fillStyle = brick.color;
+        ctx.shadowBlur = 5;
+        ctx.shadowColor = 'rgba(0,0,0,0.1)';
         ctx.beginPath();
-        ctx.roundRect(brick.x, brick.y, brick.width, brick.height, 4);
+        ctx.roundRect(brick.x, brick.y, brick.width, brick.height, 8);
         ctx.fill();
-        ctx.shadowBlur = 0;
+
+        // Cute top highlight
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.beginPath();
+        const rTop = 8;
+        ctx.moveTo(brick.x + rTop, brick.y);
+        ctx.lineTo(brick.x + brick.width - rTop, brick.y);
+        ctx.quadraticCurveTo(brick.x + brick.width, brick.y, brick.x + brick.width, brick.y + rTop);
+        ctx.lineTo(brick.x + brick.width, brick.y + brick.height/2);
+        ctx.lineTo(brick.x, brick.y + brick.height/2);
+        ctx.lineTo(brick.x, brick.y + rTop);
+        ctx.quadraticCurveTo(brick.x, brick.y, brick.x + rTop, brick.y);
+        ctx.fill();
       }
     });
+    ctx.shadowBlur = 0;
   };
+
 
   useEffect(() => {
     if (gameState === 'PLAYING') {
@@ -402,50 +432,64 @@ export default function BrickBreaker() {
     paddle.current.x = newX;
   };
 
+  const getBgClass = () => {
+    switch (gameState) {
+      case 'START': return 'bg-start';
+      case 'COUNTDOWN':
+      case 'PLAYING':
+      case 'PAUSED': return 'bg-game';
+      case 'SUCCESS': return 'bg-success';
+      case 'GAMEOVER': return 'bg-fail';
+      default: return 'bg-start';
+    }
+  };
+
   return (
-    <main className="min-h-screen w-full flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      <div className="bg-gradient" />
+    <main className="container">
+      <div className={`bg-gradient ${getBgClass()}`} />
 
       <Head>
-        <title>INU 벽돌깨기</title>
+        <title>INU 벽돌깨기 💖</title>
       </Head>
 
       {gameState === 'START' && (
-        <div className="glass-panel p-10 flex flex-col items-center max-w-md w-full animate-in fade-in zoom-in duration-500">
+        <div className="glass-panel content slide-up">
           <h1 className="title-text">INU 벽돌깨기</h1>
-          <Image 
-            src="/mascot.jpg" 
-            alt="Mascot" 
-            width={180} 
-            height={180} 
-            className="mascot-image"
-          />
-          <div className="w-full flex flex-col items-center mt-6">
+          <div className="mascot-box">
+            <Image 
+              src="/mascot.jpg" 
+              alt="Mascot" 
+              width={130} 
+              height={130} 
+              className="mascot-image"
+            />
+          </div>
+          <div className="w-full flex flex-col items-center mt-4">
             <input 
               type="text" 
-              placeholder="사용자 이름을 입력하세요" 
-              className="input-field"
+              placeholder="💖 사용자 이름을 입력하세요 💖" 
+              className="input-field text-center font-bold"
               value={userName}
               onChange={(e) => setUserName(e.target.value)}
             />
-            <button className="btn-primary w-full" onClick={startGame}>
-              게임 시작
+            <button className="btn-primary w-full mt-2" onClick={startGame}>
+              <span>게임 시작 🚀</span>
             </button>
           </div>
           <div className="creator-info">
-            <p>인천대학교 데이터과학과</p>
+            <p className="font-bold">✨ 인천대학교 데이터과학과 ✨</p>
             <p>202601664 김태희</p>
           </div>
         </div>
       )}
 
       {(gameState === 'PLAYING' || gameState === 'PAUSED' || gameState === 'COUNTDOWN') && (
-        <div className="game-container">
-          <div className="flex justify-between w-full mb-4 px-4 text-xl font-bold game-info-bar">
-            <div>Score: {score}</div>
-            <div>Time: {formatTime(timer)}</div>
-            <div>Lives: {'❤️'.repeat(lives)}</div>
-            <div>Red: {redBricksCleared}/3</div>
+        <div className="game-container content-wide slide-up">
+          <div className="game-info-bar">
+            <div>🏅 {score}</div>
+            <div>⏱️ {formatTime(timer)}</div>
+            <div>{'❤️'.repeat(lives)}</div>
+            <div>🔥 Red: {redBricksCleared}/3</div>
           </div>
           
           <div className="relative group">
@@ -459,47 +503,49 @@ export default function BrickBreaker() {
               <div className="countdown">{countdown === 0 ? 'GO!' : countdown}</div>
             )}
             {gameState === 'PAUSED' && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-xl backdrop-blur-sm">
-                <h2 className="text-5xl font-black italic">PAUSED</h2>
+              <div className="absolute inset-0 flex items-center justify-center bg-white/40 rounded-2xl backdrop-blur-md">
+                <h2 className="text-6xl font-black text-white drop-shadow-md">PAUSED 💤</h2>
               </div>
             )}
           </div>
 
           <div className="flex gap-4 mt-6">
             <button 
-              className="btn-primary" 
+              className={`btn-primary ${gameState === 'PAUSED' ? 'btn-green' : ''}`} 
               onClick={() => setGameState(gameState === 'PAUSED' ? 'PLAYING' : 'PAUSED')}
             >
-              {gameState === 'PAUSED' ? '다시 시작' : '일시 정지'}
+              {gameState === 'PAUSED' ? '🔄 다시 시작' : '🎮 일시 정지'}
             </button>
-            <button className="btn-primary bg-accent" onClick={() => setGameState('START')}>
-              게임 종료
+            <button className="btn-primary btn-red" onClick={() => setGameState('START')}>
+              ❌ 게임 종료
             </button>
           </div>
         </div>
       )}
 
       {gameState === 'SUCCESS' && (
-        <div className="glass-panel p-10 flex flex-col items-center max-w-lg w-full text-center animate-in fade-in zoom-in duration-500">
-          <h2 className="title-text !text-yellow-400">MISSION COMPLETE!</h2>
-          <p className="text-2xl mb-6">완료 시간: <span className="font-mono text-3xl text-blue-400">{finalTime}</span></p>
+        <div className="glass-panel content-rank slide-up">
+          <h2 className="title-text text-white drop-shadow-md">🎉 축하합니다! 🎉</h2>
+          <p className="text-2xl mb-6 text-[var(--cute-skyblue)] font-bold bg-white px-6 py-2 rounded-full shadow-sm">
+            완료 시간: <span>{finalTime}</span>
+          </p>
           
-          <div className="w-full bg-white/5 rounded-2xl p-6 mb-8 flex flex-col items-center">
+          <div className="w-full bg-white/50 rounded-[30px] p-6 mb-8 shadow-sm text-white">
             <Leaderboard />
           </div>
 
           <button className="btn-primary w-full" onClick={() => setGameState('START')}>
-            메인으로 이동
+            🏠 메인으로 이동
           </button>
         </div>
       )}
 
       {gameState === 'GAMEOVER' && (
-        <div className="glass-panel p-10 flex flex-col items-center max-w-md w-full text-center">
-          <h2 className="text-4xl font-bold text-red-500 mb-6">GAME OVER</h2>
-          <p className="text-xl text-gray-400 mb-8 font-semibold italic">Mission Failed...</p>
-          <button className="btn-primary w-full" onClick={() => setGameState('START')}>
-            다시 시작하기
+        <div className="glass-panel content slide-up">
+          <h2 className="title-text text-white drop-shadow-md">😢 GAME OVER</h2>
+          <p className="text-2xl text-[var(--text-dark)] mb-8 font-bold">다시 도전해 보세요!</p>
+          <button className="btn-primary btn-red w-full" onClick={() => setGameState('START')}>
+            🔄 다시 시작하기
           </button>
         </div>
       )}

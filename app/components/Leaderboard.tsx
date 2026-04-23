@@ -33,26 +33,31 @@ export default function Leaderboard() {
   if (loading) return <div className="text-gray-400">Loading Rankings...</div>;
 
   return (
-    <div className="w-full max-w-sm mx-auto mt-4">
-      <h3 className="text-xl font-bold mb-4 text-gray-300 text-center">🏆 Top 3 Rankings</h3>
+    <div className="w-full mx-auto mt-2">
+      <h3 className="text-2xl font-bold mb-4 text-[var(--text-dark)] text-center drop-shadow-sm">🏆 TOP 3 RANKINGS</h3>
       {leaders.length === 0 ? (
-        <p className="text-gray-500 text-center">No data yet</p>
+        <p className="text-gray-500 text-center font-bold">랭킹 데이터가 없습니다 😢</p>
       ) : (
         <div className="flex flex-col gap-3">
-          {leaders.map((entry, i) => (
-            <div key={i} className="flex justify-center items-center py-3 border-b border-white/10 last:border-0 w-full animate-in fade-in duration-300" style={{ animationDelay: `${i * 100}ms` }}>
-              <span className="text-2xl mr-2">
-                {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : ''}
-              </span>
-              <span className="font-semibold text-xl text-white mr-3">
-                {i + 1}등: {entry.nickname}
-              </span>
-              <span className="text-gray-500 font-light text-xl mr-3">|</span>
-              <span className="font-mono text-blue-400 text-2xl font-black tracking-widest">
-                {entry.time}
-              </span>
-            </div>
-          ))}
+          {leaders.map((entry, i) => {
+            const borderColors = ['border-[#FFD700]', 'border-[#C0C0C0]', 'border-[#CD7F32]'];
+            const borderColor = borderColors[i] || 'border-white';
+            return (
+              <div key={i} className={`flex justify-between items-center py-4 px-6 bg-white rounded-3xl w-full slide-up shadow-md border-4 ${borderColor}`} style={{ animationDelay: `${i * 100}ms` }}>
+                <div className="flex items-center gap-3">
+                  <span className="text-3xl drop-shadow-md">
+                    {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : ''}
+                  </span>
+                  <span className="font-bold text-xl text-[var(--text-dark)] max-w-[120px] truncate">
+                    {entry.nickname}
+                  </span>
+                </div>
+                <span className="font-mono text-[var(--cute-skyblue)] text-2xl font-black tracking-wider drop-shadow-sm">
+                  {entry.time}
+                </span>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
